@@ -45,14 +45,14 @@ primary := "nvprime"
 
 All bins install to the **same** directory (local or system). No split layouts.
 
-### R3 — Build is native release + upx (flags for debug only)
+### R3 — Build is release + upx (flags for debug only)
 
-- `just build` = `RUSTFLAGS=-C target-cpu=native` + `cargo build --release` **then** upx every bin in `bins`.
+- `just build` = `cargo build --release` **then** upx every bin in `bins`.
 - `just build --debug` = `cargo build` (debug profile, **no** upx).
-- `install` **always** depends on default `build` (native release + upx).
+- `install` **always** depends on default `build` (release + upx).
 - upx missing on the release path → **hard fail**.
 - Already packed → skip that binary (`upx -t`), then pack with `--best --lzma`.
-- Native is **scoped to the `build` recipe** (not a global `export RUSTFLAGS`).
+- Let Cargo choose CPU and linker flags consistently across recipes.
 - Do **not** add `compress`, `build-tiny`, `build-native`, or `build-debug` recipes.
 
 ### R4 — Install layout is fixed
@@ -76,7 +76,7 @@ Prefer **one recipe + flags** over a family of near-duplicate recipe names.
 
 | Invocation | Meaning |
 | --- | --- |
-| `just build` | Native-CPU release + upx every bin in `bins` |
+| `just build` | Cargo release + upx every bin in `bins` |
 | `just build --debug` | `cargo build` (debug; no upx) |
 
 Do **not** add `build-debug` or `build-native` recipes.
@@ -118,8 +118,9 @@ Do **not** add a `check` recipe. That name is retired.
 | Recipe | Always means |
 | --- | --- |
 | `default` | `just --list` |
-| `build` | flags: default = native release + upx; `--debug` = debug profile, no upx |
-| `run` | `cargo run --release --bin <primary> -- <args>` (dev path; no upx) |
+| `build` | flags: default = release + upx; `--debug` = debug profile, no upx |
+| `run` | `cargo run --bin <primary> -- <args>` in the development profile |
+| `fast` | `cargo build --profile fast` for optimized local testing without UPX |
 | `lint` | clippy `--all-targets --all-features -- -D warnings` |
 | `install` / `uninstall` | binary path above (+ L1 links); install depends on `build` |
 | `clean` | `cargo clean` |
@@ -128,7 +129,7 @@ Never redefine `full-gate`, `lint`, `install`, or default `test` to mean somethi
 Need a different job → **new name** (`test-signal`, `setup`, `ci`, …).
 
 **Forbidden:** global `export RUSTFLAGS := "-C target-cpu=native"` (taints
-`full-gate` / `test` / `lint`). Native is only inside the default `build` recipe.
+`full-gate` / `test` / `lint`). Set machine-specific flags in the local Cargo config.
 
 **Forbidden recipe names (retired):**  
 `fmt` · `fmt-check` · `check` · `test-verbose` · `test-integration` · `test-all` ·
@@ -162,7 +163,7 @@ Binary CI (`ci-rust` → `.github/workflows/ci.yml`), **four steps**:
 | --- | --- | --- |
 | format | `just format --check-only` | not `fmt-check` / `fmt` |
 | lint | `just lint` | clippy all-targets/all-features `-D warnings` |
-| build | `cargo build --all-targets` | **not** `just build` (native+upx; needs upx; not all-targets) |
+| build | `cargo build --all-targets` | **not** `just build` (release+upx; needs upx; not all-targets) |
 | test | `just test` | safe unit only — **never** `--integration` / `--run-all` / `--verbose` in default CI |
 
 Local one-shot: `just full-gate` (= format --check-only + lint + test).  
@@ -213,10 +214,27 @@ test_integration  := ""              # or the live/integration command
 
 ### Full baseline recipe set
 
-`default` · `build` (flags) · `run` ·  
+`default` · `build` (flags) · `fast` · `run` ·\
 `test` (flags) · `format` (flags) · `lint` · `full-gate` ·  
 `install` · `uninstall` ·  
 `clean`
+
+### Optimized local testing
+
+Add this profile to the workspace root `Cargo.toml` when adopting the template.
+Use `just fast` for a build or `cargo run --profile fast` to run it. The extra
+artifacts are created only when requested. Keep installation on the release profile.
+
+```toml
+[profile.fast]
+inherits = "release"
+opt-level = 2
+lto = "off"
+codegen-units = 16
+incremental = true
+debug = 0
+strip = "none"
+```
 
 ### Multi-bin (baseline capability)
 
@@ -342,7 +360,7 @@ Every exception block:
 | tei-proxy | `tei-proxy` | — | — |
 | dotlinker | `dot-rs` | — | — |
 | vicuna | `vicuna` | — | — |
-| media-forge | `media-forge` | — | drop global `RUSTFLAGS` (native is default `build`) |
+| media-forge | `media-forge` | — | build both workspace binaries |
 | stash-mcp | + `test_integration` | — | — |
 | frontmatter-mcp | `frontmatter` + L1 links | **L1** | — |
 | zentools | `zentools` + L1 links | **L1** | — |
@@ -402,7 +420,7 @@ Meta-repo (this one): commit `justfile-rust` + `JUST.md` + `ci-rust` first; then
 ## 9. Locked one-screen summary
 
 1. **Rules → baseline → layers → exceptions.**  
-2. **`build` = native release + upx; `build --debug` for debug.** No `compress` / `build-tiny` / `build-native` / `build-debug`.  
+2. **`build` = release + upx; `build --debug` for debug.** No `compress` / `build-tiny` / `build-native` / `build-debug`.\
 3. **`bins` + `primary` are the multi-bin mechanism.**  
 4. **`test` / `format` take flags; no `test-*` / `fmt*` twin recipes.**  
 5. **`full-gate` replaces `check`.**  
