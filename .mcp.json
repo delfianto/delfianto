@@ -2,7 +2,7 @@
   "mcpServers": {
     "github": {
       "command": "bash",
-      "args": ["${CLAUDE_PROJECT_DIR:-.}/.agents/mcp/github-mcp-server.sh"]
+      "args": [".agents/mcp/github-mcp-server.sh"]
     }
   }
 }
