@@ -1,6 +1,6 @@
 ---
 name: arch-release
-description: Prepare, build, validate, and optionally publish local Arch Linux package releases from a PKGBUILD with CachyOS-style x86_64, x86_64_v3, x86_64_v4, and Zen 4/5 variants.
+description: Prepare, build, validate, and publish local Arch Linux packages with CachyOS filenames for generic x86-64-v3 and AMD Zen 5.
 ---
 
 # Build Arch package releases locally
@@ -15,18 +15,17 @@ before pushing a tag.
 
 | Profile | C/C++ `-march` and Rust `-C target-cpu=` | Package architecture |
 | --- | --- | --- |
-| Baseline | `x86-64` | `x86_64` |
 | Generic v3 | `x86-64-v3` | `x86_64_v3` |
-| Generic v4 | `x86-64-v4` | `x86_64_v4` |
-| Zen 4 and Zen 5 | `znver4` | `x86_64_v4` |
-| Dedicated Zen 5, for the full optimization matrix or when requested | `znver5` | `x86_64_v4` |
+| AMD Zen 5 | `znver5` | `x86_64_v4` |
 
-CachyOS uses a shared Zen 4/5 tier and stores it under `cachyos-znver4` with v4 package
-architecture. Keep generic v4 and Zen output in separate directories. GitHub release assets
-share a single filename namespace, so keep the standard filenames for baseline and generic
-tiers and use an explicit upload filename such as
-`<pkgname>-<pkgver>-<pkgrel>-znver4-x86_64_v4.pkg.tar.zst` for the Zen variant.
-Match any existing download convention and keep the internal architecture untouched.
+Publish one archive per architecture and package name, using the standard filename
+`<pkgname>-<pkgver>-<pkgrel>-<arch>.pkg.tar.zst`. Our `x86_64_v4` archive targets Zen 5.
+Use `x86_64_v3` on Zen 4 and other v3-capable CPUs. CachyOS itself uses the
+`cachyos-znver4` repository for its shared Zen 4/5 tier.
+
+Publish a source archive and direct users who need a baseline `x86_64` build to the
+tagged checkout and its Arch build instructions. Keep the source recipe usable for that
+build. State the CPU requirements for both binary packages in the release notes.
 For a truly architecture-independent package, build one `any` package.
 
 ## Optimize Rust release builds
@@ -78,15 +77,15 @@ For a truly architecture-independent package, build one `any` package.
    `LDFLAGS`, and `RUSTFLAGS` or set their own output paths. Adjust the build recipe to
    carry the selected settings through, and verify Cargo config, CMake settings, bundled
    libraries, and caches for overrides. Avoid `native` flags for artifacts meant for other
-   machines. Use baseline-compatible dependencies for the baseline build.
+   machines. Use v3-compatible dependencies for the generic build.
 4. Build as an unprivileged user with source verification and package checks enabled. Inspect
    each archive's file list, `.PKGINFO` (name, version, architecture and runtime dependencies),
    and `.BUILDINFO`. Run install and smoke checks in a disposable environment with matching
    CPU capabilities and pacman architecture configuration. A chroot alone uses the host CPU.
    When the supported CPU or runtime is unavailable, record which checks are pending.
    Record compiler versions and profiles, and checksum the final upload filenames.
-   Stock Arch clients generally need the baseline artifact unless configured for an optimized
-   package architecture.
+   Document that installing the optimized packages requires a compatible CPU and pacman
+   architecture configuration.
    Stage verified packages, checksums and build logs outside the disposable build directory.
    After each profile, remove its isolated Cargo target, extracted sources and package
    staging tree. Use `makepkg --clean` and remove any separately configured temporary Cargo
