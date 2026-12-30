@@ -1,0 +1,40 @@
+# Python projects using uv and uv.lock. See docs/just.md in delfianto.
+# Keep Ruff, the type checker, and pytest in the project's dev dependencies.
+
+uv_args := "--group dev"
+typecheck_cmd := "basedpyright"
+test_cmd := "pytest -q"
+build_cmd := "uv build"
+
+default:
+    @just --list
+
+# Install the locked development environment.
+sync:
+    uv sync --locked {{ uv_args }}
+
+# Apply Ruff formatting.
+format:
+    uv run --locked {{ uv_args }} ruff format .
+
+# Check Ruff formatting.
+format-check:
+    uv run --locked {{ uv_args }} ruff format --check .
+
+# Check Ruff lint rules.
+lint:
+    uv run --locked {{ uv_args }} ruff check .
+
+typecheck:
+    uv run --locked {{ uv_args }} {{ typecheck_cmd }}
+
+# Run the project's ordinary local test suite.
+test:
+    uv run --locked {{ uv_args }} {{ test_cmd }}
+
+# Build the distribution, or run the application's configured build check.
+build:
+    {{ build_cmd }}
+
+# Run the local CI checks in order.
+full-gate: sync format-check lint typecheck test build

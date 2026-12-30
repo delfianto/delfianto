@@ -1,11 +1,11 @@
 # Canonical justfile for personal Rust *executable binary* projects.
 #
 # RULES → BASELINE → LAYERS → EXCEPTIONS  (never reverse that order)
-# Full policy: JUST.md in this meta-repo.
+# Full policy: docs/just.md in this meta-repo.
 #
 # Copy to each binary repo as `justfile`, then:
 #   1. Set knobs (`bins`, `primary`, `test_unit`, optional `test_integration`, `links`)
-#   2. Add the fast profile from JUST.md to the workspace Cargo.toml.
+#   2. Add the fast profile from docs/just.md to the workspace Cargo.toml.
 #      Leave BASELINE bodies untouched
 #   3. Enable L1/L2 only if needed (links knob / uncomment L2 block)
 #   4. Append EXCEPTIONS last, never shadowing baseline recipe names
@@ -38,7 +38,7 @@ bins := "REPLACE_ME"
 # Binary `run` invokes (must be one of `bins`). Single-bin: same as bins.
 primary := "REPLACE_ME"
 
-bin_dir := env_var("HOME") / ".local/bin"
+bin_dir := env("HOME") / ".local/bin"
 sys_dir := "/usr/local/bin"
 
 # L1 — Symlinks (multicall / rename compat). Empty = layer inactive.

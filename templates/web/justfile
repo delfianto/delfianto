@@ -1,0 +1,43 @@
+# Web projects with a locked package manager and package.json scripts.
+# Bun is the workspace default. See docs/just.md in delfianto for alternatives.
+
+install_cmd := "bun install --frozen-lockfile"
+run_cmd := "bun run"
+format_script := "format"
+typecheck_script := "typecheck"
+# Match this list to the checks in the project's CI. Script names are space-separated.
+check_scripts := "lint " + typecheck_script + " test"
+
+default:
+    @just --list
+
+# Install dependencies from the lockfile.
+sync:
+    {{ install_cmd }}
+
+dev:
+    {{ run_cmd }} dev
+
+# Run the package's production build.
+build:
+    {{ run_cmd }} build
+
+# Apply formatting through package.json.
+format:
+    {{ run_cmd }} {{ quote(format_script) }}
+
+lint:
+    {{ run_cmd }} lint
+
+typecheck:
+    {{ run_cmd }} {{ quote(typecheck_script) }}
+
+test:
+    {{ run_cmd }} test
+
+# Run the configured checks in order and fail on the first error.
+check:
+    for script in {{ check_scripts }}; do {{ run_cmd }} "$script" || exit "$?"; done
+
+# Install, verify, and build with the same scripts used by CI.
+full-gate: sync check build

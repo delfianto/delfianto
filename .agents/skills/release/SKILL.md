@@ -10,6 +10,12 @@ convention. This is deliberately **dry-run by default** — releasing involves a
 public GitHub release, both hard to cleanly undo, so nothing touches disk or the network until
 `--execute` is passed.
 
+For local Arch package assets, read [arch-release](../arch-release/SKILL.md) first. The
+standard Rust/Python helper publishes a release without package assets and can push a tag
+that starts repo-specific publishing CI. Use its dry run for version planning and coordinate
+the target's release workflow and staged assets before any push. Run the project's normal
+build and tests before publication.
+
 ## Running it
 
 ```bash
@@ -19,9 +25,8 @@ python3 .agents/skills/release/scripts/release.py <path-to-repo-checkout> <major
 1. Run **without** `--execute` first. It prints: detected project type, current → new version,
    the tag it'll create, every file it will edit, the build command (if any), and the exact
    `git`/`gh` commands it will run — nothing is written yet.
-2. **Show that plan to the user and get explicit confirmation** before re-running with
-   `--execute`. This is a shared-system, hard-to-reverse action (pushed tag + public release);
-   don't skip the confirmation step just because the dry run looked fine.
+2. **Verify that the user has authorized publication** before running with `--execute`
+   and pushing the tag or publishing the release.
 3. Re-run with `--execute` to actually do it. Requires a clean working tree unless
    `--allow-dirty` is passed.
 4. `--no-push` commits and tags locally but stops there (no `git push`, no `gh release create`)

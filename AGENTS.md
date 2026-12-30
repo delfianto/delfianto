@@ -5,17 +5,38 @@ personal GitHub repositories** — an inventory of them, canonical build/CI temp
 binary crates, and a set of harness-agnostic agent skills for day-to-day repo maintenance (CI,
 PRs, Renovate, releases, tags). This file is the entry point for any coding agent working here.
 
+## Working from the shared workspace
+
+This file also serves as the entry point when launched from the parent directory containing
+the individual repository checkouts. Resolve the profile repo with
+`dirname "$(realpath AGENTS.md)"` from either launch directory before changing directories.
+Paths to shared files and skill scripts below are relative to that resolved directory.
+
+For each requested target, read [the repository catalog](docs/README.md) from the profile repo to identify
+the repository, stack, and Arch package availability. Confirm the actual Git root and read the
+target's own AGENTS.md and any more specific instructions before editing files or running checks.
+Use that repo's current manifests, lockfiles, workflows, and documented recipes to choose
+commands. Scope multi-repo work to the repos the user asked to maintain.
+
+The workspace links `AGENTS.md` and `.agents/skills` to this repo. If skills are missing from
+the harness, open `<profile-repo>/.agents/skills/<name>/SKILL.md` using the table below.
+
 ## What's here
 
 ```
 README.md                 GitHub profile blurb
-DISCLAIMER.md             AI-assisted code disclaimer
-INVENTORY.md              categorized table of personal repos (generated, see below)
 AGENTS.md                 this file
-JUST.md                   canonical justfile + CI policy across personal Rust binary repos
-justfile-rust             canonical justfile baseline template for Rust binary crates
-ci-rust                   canonical GitHub Actions CI workflow template for Rust binary crates
-install-system-bins.sh    batch `just install --system` across personal Rust binary repos
+docs/
+  README.md               repository catalog with stacks and Arch package availability
+  disclaimer.md           AI-assisted code disclaimer
+  just.md                 canonical justfile + CI policy across personal Rust binary repos
+templates/
+  rust/justfile           canonical justfile baseline for Rust binary crates
+  rust/ci.yml             canonical GitHub Actions workflow for Rust binary crates
+  python/justfile         uv workflow for Python projects
+  python/ci.yml           GitHub Actions workflow for uv projects
+  web/justfile            package.json workflow for web projects
+  web/ci.yml              GitHub Actions workflow for web projects
 .agents/
   pyproject.toml          ruff + basedpyright config for everything under .agents/
   mcp_config.json         Antigravity workspace MCP config
@@ -31,31 +52,39 @@ opencode.json             OpenCode project config (`mcp.servers.github`)
 
 ## Repo inventory
 
-`INVENTORY.md` lists every personal, non-fork, non-archived, non-`saas*` repo owned by
-`delfianto`, grouped into category tables (Obsidian Plugins, Browser Extensions, Linux Utils,
-Docker & Self-Hosting, AI & Agents, Misc). It's generated, not hand-maintained:
+[The repository catalog](docs/README.md) lists personal GitHub repos owned by `delfianto`.
+Regenerate it from the profile checkout with the inventory script.
 
 ```bash
 python3 .agents/skills/inventory/scripts/build_inventory.py
 ```
 
-Category assignments live in `.agents/skills/inventory/categories.json`; new repos get a
-best-effort auto-guess appended there on first run — see the `inventory` skill for details.
+Category assignments are kept in `.agents/skills/inventory/categories.json`. Stacks and Arch
+recipe paths are kept in
+`.agents/skills/inventory/workspace.json`. Update those inputs using the `inventory` skill.
 
 ## Shared Rust binary standards
 
-`JUST.md` defines the canonical `justfile` and GitHub Actions CI contract across `delfianto`'s
+[docs/just.md](docs/just.md) defines the canonical `justfile` and GitHub Actions CI contract across `delfianto`'s
 personal Rust executable crates:
 
-- `justfile-rust` — baseline template copied into each Rust binary repo as `justfile` (configured
+- [templates/rust/justfile](templates/rust/justfile) — baseline template copied into each Rust binary repo as `justfile` (configured
   via per-repo knobs + optional L1 symlink / L2 systemd+D-Bus layers).
-- `ci-rust` — canonical `.github/workflows/ci.yml` template matching `JUST.md` (`just format
+- [templates/rust/ci.yml](templates/rust/ci.yml) — canonical `.github/workflows/ci.yml` template matching `docs/just.md` (`just format
   --check-only`, `just lint`, `cargo build --all-targets`, `just test`).
-- `install-system-bins.sh` — builds and installs all baseline Rust binary repos into
-  `/usr/local/bin` via `just install --system`.
 
-Consult `JUST.md` before modifying `justfile` recipes or CI steps in any personal Rust binary
-repository.
+Consult `docs/just.md` before modifying `justfile` recipes or CI steps in any personal Rust binary
+repository. For system-wide deployment on Arch Linux, use the repository’s PKGBUILD and the
+[arch-release skill](.agents/skills/arch-release/SKILL.md).
+
+## Python and web templates
+
+Use the Python [justfile](templates/python/justfile) and [CI workflow](templates/python/ci.yml)
+for uv projects. Use the web [justfile](templates/web/justfile) and
+[CI workflow](templates/web/ci.yml) for projects driven by package.json scripts.
+Follow the [template setup notes](docs/just.md#python-and-web-templates) to match the target's
+lockfile, tooling, and CI. In multi-component repos, keep the existing root orchestration and
+use the matching template for a component when it needs its own justfile.
 
 ## Skills
 
@@ -67,13 +96,15 @@ harness's tool-calling conventions.
 
 | Skill | Does |
 | --- | --- |
-| `inventory` | Regenerate `INVENTORY.md` |
+| `inventory` | Refresh the repository catalog and workspace metadata |
 | `ci-status` | Latest CI run status per repo, one or many, filterable to failed/pending/no-ci |
 | `ci-diagnose` | Fetch + trim a failed run's log to the part worth reading |
 | `ci-trigger` | Manually kick off a `workflow_dispatch` run |
 | `pr-manage` | List/review/merge/close PRs; cross-repo sweep of open Renovate PRs |
 | `renovate` | Validate and edit a repo's `renovate.json` |
-| `release` | Detect project type (Rust/Python/Obsidian plugin/browser extension) and cut a release |
+| `deps` | Bump dependencies, check compatibility and verify builds and tests |
+| `release` | Plan and cut a Rust, Python, Obsidian plugin or browser extension release |
+| `arch-release` | Build, verify and stage local Arch packages for baseline, v3, v4 and Zen CPUs |
 | `tags` | List/create/delete git tags, local and remote |
 
 ### Design principles behind the skills
@@ -88,8 +119,7 @@ harness's tool-calling conventions.
   instructions only.
 - **Destructive/shared-state actions are never scripted as one-shot batch operations.** Merging
   PRs, deleting tags, force-pushing, creating releases — a script could technically loop over
-  these, but none of them do. Every skill that touches one of these explicitly says to confirm
-  with the user before each call. `release.py` goes further and defaults to a dry run; nothing
+  these, but none of them do. Every skill that touches one of these requires user authorization for the shared-state change. `release.py` goes further and defaults to a dry run; nothing
   writes to disk or the network without `--execute`.
 - **Python scripts are stdlib-only** and live either at `.agents/scripts/` (shared: `ghrepo.py`,
   `batch.py`) or under a skill's own `scripts/`. They shell out to `gh` (already required,
@@ -152,4 +182,4 @@ others — see individual `SKILL.md` files for which tool applies where.
    `.agents/skills/<name>/scripts/<script>.py`).
 4. Run `ruff check . && ruff format --check . && basedpyright .` from `.agents/` before calling
    it done.
-5. Harnesses discover `.agents/skills/` directly — no extra symlinks needed.
+5. Keep the canonical skill in `.agents/skills/` so the workspace links expose it to the harness.

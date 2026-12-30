@@ -5,6 +5,7 @@ import json
 import sys
 from datetime import date
 from pathlib import Path
+from typing import TypedDict
 
 _THIS = Path(__file__).resolve()
 REPO_ROOT = _THIS.parents[4]
@@ -13,9 +14,10 @@ SKILL_DIR = _THIS.parents[1]
 
 sys.path.insert(0, str(AGENTS_DIR / "scripts"))
 from batch import run_batch
-from ghrepo import RepoInfo, current_login, has_ci, list_personal_repos, require_auth
+from ghrepo import RepoInfo, has_ci, list_personal_repos, require_auth
 
 CATEGORIES_FILE = SKILL_DIR / "categories.json"
+WORKSPACE_FILE = SKILL_DIR / "workspace.json"
 EXCLUDE_PREFIXES = ("saas",)
 
 KEYWORD_RULES: list[tuple[str, tuple[str, ...]]] = [
@@ -51,27 +53,41 @@ def save_categories(order: list[str], assignments: dict[str, str]) -> None:
     CATEGORIES_FILE.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
 
 
-def fetch_ci_map(login: str, repos: list[RepoInfo], *, max_workers: int = 6) -> dict[str, bool]:
+class Workspace(TypedDict):
+    stacks: dict[str, str]
+    arch: dict[str, str]
+
+
+def fetch_ci_map(login: str, repos: list[RepoInfo], *, max_workers: int = 6) -> dict[str, str]:
     names = [r.name for r in repos]
     results = run_batch(names, lambda name: has_ci(login, name), max_workers=max_workers)
-    return {r.repo: bool(r.value) for r in results if r.ok}
+    return {r.repo: ("Yes" if r.value else "No") for r in results if r.ok}
+
+
+def cell(value: str) -> str:
+    return " ".join(value.splitlines()).replace("|", r"\|")
 
 
 def render(
     login: str,
     order: list[str],
     grouped: dict[str, list[RepoInfo]],
-    ci_map: dict[str, bool],
+    ci_map: dict[str, str],
+    workspace: Workspace,
 ) -> str:
     lines = [
         "# Repository Inventory",
         "",
+        "[Rust build and CI policy](just.md) · [AI assistance disclaimer](disclaimer.md)",
+        "",
         f"Personal, non-fork, non-archived repositories owned by "
-        f"[`{login}`](https://github.com/{login}), excluding anything prefixed "
-        f"`{', '.join(p + '*' for p in EXCLUDE_PREFIXES)}`.",
+        f"[`{login}`](https://github.com/{login}).",
         "",
         "Regenerate this file with the `inventory` skill (`.agents/skills/inventory`) "
         "rather than editing it by hand.",
+        "",
+        "Arch Pkg indicates whether an Arch package recipe is recorded. "
+        "Actions indicates workflow presence.",
         "",
         f"_Last generated: {date.today().isoformat()}_",
         "",
@@ -82,12 +98,18 @@ def render(
             continue
         lines.append(f"## {category}")
         lines.append("")
-        lines.append("| Name | Language | Has CI | Description |")
-        lines.append("| --- | --- | --- | --- |")
+        lines.append("| Name | Language / stack | Arch Pkg | Actions | Purpose |")
+        lines.append("| --- | --- | --- | --- | --- |")
         for repo in sorted(repos_in_category, key=lambda r: r.name.lower()):
-            ci = "Yes" if ci_map.get(repo.name, False) else "No"
-            row = f"| [`{repo.name}`]({repo.url}) | {repo.language} | {ci} | {repo.description} |"
-            lines.append(row)
+            stack = workspace["stacks"].get(repo.name, repo.language)
+            fields = [
+                f"[`{repo.name}`]({repo.url})",
+                stack,
+                "Yes" if repo.name in workspace["arch"] else "No",
+                ci_map.get(repo.name, "Unknown"),
+                repo.description or "—",
+            ]
+            lines.append("| " + " | ".join(map(cell, fields)) + " |")
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
@@ -113,20 +135,18 @@ def build(login: str, output: Path) -> list[str]:
 
     save_categories(order, assignments)
     ci_map = fetch_ci_map(login, repos)
-    output.write_text(render(login, order, grouped, ci_map))
+    workspace: Workspace = json.loads(WORKSPACE_FILE.read_text())
+    output.write_text(render(login, order, grouped, ci_map, workspace))
     return newly_guessed
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Regenerate INVENTORY.md")
-    parser.add_argument(
-        "--login", default=None, help="GitHub login (default: current gh auth user)"
-    )
-    parser.add_argument("--output", type=Path, default=REPO_ROOT / "INVENTORY.md")
+    parser = argparse.ArgumentParser(description="Regenerate docs/README.md")
+    parser.add_argument("--login", default="delfianto", help="GitHub login (default: delfianto)")
+    parser.add_argument("--output", type=Path, default=REPO_ROOT / "docs" / "README.md")
     args = parser.parse_args()
 
-    login = args.login or current_login()
-    guesses = build(login, args.output)
+    guesses = build(args.login, args.output)
     print(f"Wrote {args.output}")
     if guesses:
         print(f"New repos auto-categorized (review {CATEGORIES_FILE}):")

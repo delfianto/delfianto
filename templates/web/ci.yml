@@ -1,0 +1,42 @@
+# Copy to .github/workflows/ci.yml with templates/web/justfile.
+# Pin Bun in package.json and match Node to the project's supported version.
+name: Web CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "26"
+
+      - uses: oven-sh/setup-bun@v2
+
+      - uses: extractions/setup-just@v4
+
+      - name: Install locked dependencies
+        run: just sync
+
+      - name: Run package checks
+        run: just check
+
+      - name: Build
+        run: just build

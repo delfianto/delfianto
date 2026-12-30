@@ -1,9 +1,9 @@
 # Canonical GitHub Actions CI for personal Rust *binary* projects that ship
-# a `justfile` from `justfile-rust`.
+# a `justfile` from `templates/rust/justfile`.
 #
 # Copy to:  .github/workflows/ci.yml
 #
-# Contract (must match JUST.md R8 + justfile-rust baseline):
+# Contract (must match docs/just.md R8 + templates/rust/justfile baseline):
 #
 #   just format --check-only   rustfmt check          (not `fmt-check` / `fmt`)
 #   just lint                  clippy -D warnings
@@ -26,7 +26,7 @@
 #   just build                            (native + upx)
 #   just build --debug                    (not --all-targets)
 #
-# Policy: JUST.md + justfile-rust (rules → baseline → layers → exceptions).
+# Policy: docs/just.md + templates/rust/justfile (rules → baseline → layers → exceptions).
 # - System deps (media-forge, …): uncomment the apt step below rust-cache.
 # - Libraries without a justfile (plex-rs): raw cargo only — do not use this file.
 # - Exception workflows (docker, release, wsmr container jobs) stay separate.

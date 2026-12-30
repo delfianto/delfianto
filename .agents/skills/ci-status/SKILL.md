@@ -26,7 +26,7 @@ python3 .agents/skills/ci-status/scripts/ci_status.py [--repo NAME ...] [--filte
 ```
 
 - No `--repo` given → sweeps every personal, non-fork, non-archived, non-`saas*` repo (same
-  universe as `INVENTORY.md`).
+  universe as `docs/README.md`).
 - `--repo` is repeatable to scope to specific repos.
 - `--filter failed` is the fast path for "what's broken right now".
 - The sweep itself runs through `.agents/scripts/batch.py`'s `run_batch` — parallel, and one

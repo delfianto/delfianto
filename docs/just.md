@@ -4,7 +4,7 @@
 
 | | |
 | --- | --- |
-| Template | `justfile-rust` → copy into each binary repo as `justfile` |
+| Template | `templates/rust/justfile` → copy into each binary repo as `justfile` |
 | Project root | `/srv/project/personal/` |
 | In scope | Personal **Rust executable binary** crates |
 | Out of scope | Pure libraries (`plex-rs`, future lib-only) |
@@ -15,7 +15,7 @@
 
 ### R1 — Baseline is sacred and maximal
 
-Every binary repo ships the **full** baseline recipe set from `justfile-rust`.  
+Every binary repo ships the **full** baseline recipe set from `templates/rust/justfile`.
 No subset. No alternate names for the same job.
 
 If a recipe is useful to nearly every binary crate, it belongs in the baseline
@@ -64,6 +64,9 @@ just uninstall [--system]
 ```
 
 Only known flag: `--system`. Anything else → error.
+
+Use Arch packages for system-wide deployment. Follow the
+[Arch release skill](../.agents/skills/arch-release/SKILL.md) to build and verify them.
 
 `install` installs **binaries only** (+ L1 links if configured).  
 It never installs systemd units or dbus policy (that is L2).
@@ -157,7 +160,7 @@ Do not let `just --fmt` re-space interpolations.
 
 ### R8 — CI contract
 
-Binary CI (`ci-rust` → `.github/workflows/ci.yml`), **four steps**:
+Binary CI (`templates/rust/ci.yml` → `.github/workflows/ci.yml`), **four steps**:
 
 | Step | Command | Notes |
 | --- | --- | --- |
@@ -174,7 +177,7 @@ Libraries without a justfile stay on raw cargo.
 
 ```text
 Useful to nearly every binary crate?
-  YES → put it in justfile-rust BASELINE and roll out
+  YES → put it in templates/rust/justfile BASELINE and roll out
   NO  ↓
 
 Is it another mode of test / format / install?
@@ -200,7 +203,7 @@ EXCEPTION — append at bottom with a why-comment; never shadow baseline names
 
 ## 2. Baseline
 
-Source of truth: **`justfile-rust`**. Bodies must stay identical across repos.
+Source of truth: **`templates/rust/justfile`**. Bodies must stay identical across repos.
 
 ### Knobs every repo sets
 
@@ -319,7 +322,7 @@ System integration uses **different names** so it never collides with baseline i
 | `status` | systemctl status |
 | `test-dbus` | optional busctl ping |
 
-Template bodies live commented in `justfile-rust` (L2 section). Uncomment and
+Template bodies live commented in `templates/rust/justfile` (L2 section). Uncomment and
 set `unit_src` / `dbus_src` / `unit_dst` / `dbus_dst` / `unit_name`.
 
 **Unit `ExecStart` must match `just install --system`** (`sys_dir`, usually
@@ -390,7 +393,7 @@ Every exception block:
 
 ```bash
 cd /srv/project/personal/<repo>
-# 1. Replace justfile from justfile-rust
+# 1. Replace justfile from templates/rust/justfile
 # 2. Set bins, primary, links, test_unit, test_integration
 # 3. Uncomment L2 (setup/teardown/…) only if unit/dbus exist; wire paths
 # 4. Append EXCEPTIONS only if justified
@@ -402,7 +405,7 @@ git commit -m "Align justfile to flagged test/format baseline"
 git push origin main
 ```
 
-Meta-repo (this one): commit `justfile-rust` + `JUST.md` + `ci-rust` first; then roll children.
+Meta-repo (this one): commit `templates/rust/justfile` + `docs/just.md` + `templates/rust/ci.yml` first; then roll children.
 
 ---
 
@@ -410,10 +413,9 @@ Meta-repo (this one): commit `justfile-rust` + `JUST.md` + `ci-rust` first; then
 
 | File | Role |
 | --- | --- |
-| `justfile-rust` | Canonical template |
-| `JUST.md` | This policy |
-| `ci-rust` | Canonical GitHub Actions workflow for binary repos |
-| `install-system-bins.sh` | Batch `just install --system` across binary repos |
+| [templates/rust/justfile](../templates/rust/justfile) | Canonical template |
+| `docs/just.md` | This policy |
+| [templates/rust/ci.yml](../templates/rust/ci.yml) | Canonical GitHub Actions workflow for binary repos |
 
 ---
 
@@ -428,4 +430,46 @@ Meta-repo (this one): commit `justfile-rust` + `JUST.md` + `ci-rust` first; then
 7. **`install` never touches units.** No `install-system` / `install-service`.  
 8. **Integration = `test_integration` knob + `just test --integration|--run-all`.**  
 9. **Exceptions explain themselves** and never shadow baseline names.  
-10. **Template:** `delfianto/justfile-rust`. Repos copy, set knobs, enable layers, then exceptions.
+10. **Template:** `delfianto/templates/rust/justfile`. Repos copy, set knobs, enable layers, then exceptions.
+
+
+## Python and web templates
+
+Copy the matching file to the directory containing the project's manifest and lockfile.
+Run `just --list` to review the recipes and `just full-gate` to check a checkout.
+
+- [Python](../templates/python/justfile) uses `pyproject.toml` and `uv.lock`. Set `uv_args`
+  to match the project's dev dependency groups and test extras, for example
+  `--group dev --extra cpu`. Keep Ruff, the type checker, and pytest in the locked project
+  environment. Set `typecheck_cmd` and `test_cmd` to the repository's CI commands.
+  `build_cmd` defaults to building a Python distribution with `uv build`. For an
+  application, set it to the build or verification command the repo uses to ship.
+- [Web](../templates/web/justfile) runs `package.json` scripts. It defaults to Bun and a
+  frozen install. For npm use `npm ci` and `npm run`. For pnpm use
+  `pnpm install --frozen-lockfile` and `pnpm run` in the corresponding settings.
+  Set `format_script` and `typecheck_script` to match script names such as `fmt` and
+  `type-check`. Set `check_scripts` to the actual CI gate, for example `check test` if the
+  project bundles lint and type checks into `check`. Enable the recipes your project uses
+  by defining the corresponding scripts. An absent script fails when its recipe is run.
+
+### GitHub Actions
+
+Copy the matching [Python workflow](../templates/python/ci.yml) or
+[web workflow](../templates/web/ci.yml) to `.github/workflows/ci.yml`. Both run on PRs,
+pushes to `main`, and manual dispatch. Each calls the same recipes as its local
+`just full-gate`. Match the push branch and preserve the job name required by any
+existing branch protection.
+
+- **Python.** Match the project's uv version and use its `.python-version` or set
+  `python-version` in `setup-uv`. The workflow checks formatting, lint, types, tests,
+  and build in separate steps. Keep project-specific extras and test flags in the
+  justfile so local runs exercise the same checks.
+- **Web.** Match the project's Node version and pin Bun in `package.json` using
+  `packageManager`. For npm or pnpm, adapt tool setup to match the justfile commands.
+  Keep the project's format, lint, type, and test scripts in `check_scripts` as
+  applicable. The workflow runs that gate before building.
+- **Multi-component repos.** Set the job's `defaults.run.working-directory` to the
+  component containing its justfile. Update action inputs separately, such as
+  `setup-uv`'s `working-directory` and `cache-dependency-glob`, or the
+  `bun-version-file` pointing to the frontend's `package.json`. Preserve existing
+  coverage uploads, browser checks, database tests, and release jobs where used.
