@@ -14,7 +14,12 @@ For local Arch package assets, read [arch-release](../arch-release/SKILL.md) fir
 standard Rust/Python helper publishes a release without package assets and can push a tag
 that starts repo-specific publishing CI. Use its dry run for version planning and coordinate
 the target's release workflow and staged assets before any push. Run the project's normal
-build and tests before publication.
+build and tests before publication. When the release request ties the bump to code changes,
+compare the release source with the last published tag and account for a version bump already
+present in the manifest. For a first release, state the baseline used for the comparison.
+Write release notes from the reviewed changes and include the verified CPU profile matrix.
+Follow the Arch skill for optimization flags and clean each disposable build directory
+after staging its artifacts.
 
 ## Running it
 
