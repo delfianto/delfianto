@@ -8,7 +8,7 @@ Regenerate this file with the `inventory` skill (`.agents/skills/inventory`) rat
 
 Arch Pkg indicates whether an Arch package recipe is recorded. Actions indicates workflow presence.
 
-_Last generated: 2026-12-30_
+_Last generated: 2027-01-01_
 
 ## Obsidian Plugins
 
@@ -38,6 +38,7 @@ _Last generated: 2026-12-30_
 | [`media-forge`](https://github.com/delfianto/media-forge) | Rust, Cargo, GPUI | Yes | Yes | Batch media converter for Linux |
 | [`nvprime`](https://github.com/delfianto/nvprime) | Rust, Cargo, Linux graphics offload | Yes | Yes | Minimalistic game launcher for configureable PRIME offloading |
 | [`pika`](https://github.com/delfianto/pika) | Rust, Cargo, Linux process tools | Yes | Yes | Experimental memory scanner / game cheat for Steam Proton under Linux |
+| [`ventus`](https://github.com/delfianto/ventus) | Rust | No | Yes | Highly configurable fan control daemon for Linux |
 | [`weight-dl`](https://github.com/delfianto/weight-dl) | Rust, Cargo | Yes | Yes | Download from files from HuggingFace and Civit.ai with ease |
 | [`wsmr`](https://github.com/delfianto/wsmr) | Rust, Cargo, Wayland and systemd | Yes | Yes | Wayland Session Manager in Rust |
 | [`zentools`](https://github.com/delfianto/zentools) | Rust, Cargo, Linux hardware tooling | Yes | Yes | CLI Tool for AMD Zen Energy Performance Preference in Linux |
@@ -62,7 +63,6 @@ _Last generated: 2026-12-30_
 | [`chilli-pepper`](https://github.com/delfianto/chilli-pepper) | Markdown prompts, OpenCode and Pi configuration | No | No | — |
 | [`comfyui-workspace`](https://github.com/delfianto/comfyui-workspace) | Python, ComfyUI | No | Yes | Saved persistent workspace for ComfyUI |
 | [`frontmatter-mcp`](https://github.com/delfianto/frontmatter-mcp) | Rust, Cargo, MCP | Yes | Yes | MCP to help with precise frontmatter field manipulation |
-| [`image-walker`](https://github.com/delfianto/image-walker) | TypeScript, Bun, Vue, Vite, ONNX Runtime | No | Yes | Browse and manage your local ComfyUI generated images |
 | [`llama-profile`](https://github.com/delfianto/llama-profile) | Python, llama.cpp runtime configuration | No | No | Portable profiles for llama.rs executable |
 | [`llama.cpp-build`](https://github.com/delfianto/llama.cpp-build) | Shell, Arch PKGBUILD, llama.cpp | Yes | No | AMD Zen 5 optimized PKGBUILD for llama.cpp |
 | [`llama.rs`](https://github.com/delfianto/llama.rs) | Rust, Cargo, llama.cpp integration | Yes | Yes | Wraps llama.cpp in a OLLAMA like API |
@@ -71,6 +71,7 @@ _Last generated: 2026-12-30_
 | [`media-agents`](https://github.com/delfianto/media-agents) | Agent skills, Python/uv, media CLI tools | No | No | Use LLMs for media file operations like remuxing or encoding |
 | [`opnsense-clanker`](https://github.com/delfianto/opnsense-clanker) | Agent skills, shell diagnostics, OPNsense | No | No | Use your LLMs to configure and debug OPNSense config and firewall rules |
 | [`pi-creative-writing`](https://github.com/delfianto/pi-creative-writing) | TypeScript, Bun, Pi extensions | No | No | Use Pi coding harness for LLM assisted creative writing |
+| [`slidebox`](https://github.com/delfianto/slidebox) | TypeScript, Bun, Vue, Vite, ONNX Runtime | No | Yes | Browse and manage your local ComfyUI generated images |
 | [`spicy-agents`](https://github.com/delfianto/spicy-agents) | Agent skills, Python helpers | No | No | What the hell is even this thing? |
 | [`stash-mcp`](https://github.com/delfianto/stash-mcp) | Rust, Cargo, MCP | Yes | Yes | MCP server for StashApp and StashDB |
 | [`tei-proxy`](https://github.com/delfianto/tei-proxy) | Rust, Cargo, Docker | No | Yes | Lightweighy proxy to translates Open WebUI reranker request and response to Huggingface TEI |
@@ -83,6 +84,8 @@ _Last generated: 2026-12-30_
 | Name | Language / stack | Arch Pkg | Actions | Purpose |
 | --- | --- | --- | --- | --- |
 | [`delfianto`](https://github.com/delfianto/delfianto) | Markdown, Python maintenance tools, Rust build and CI templates | No | No | My GitHub profile |
+| [`didgeridoo`](https://github.com/delfianto/didgeridoo) | Python | No | Yes | I'm just a dreamer. I dream my life away. I'm just a dreamer. Who dreams of better days |
 | [`nlcrawl`](https://github.com/delfianto/nlcrawl) | Python, uv | No | Yes | Auto crawler and downloader for a very peculiar material (⌐□_□) |
 | [`plex-rs`](https://github.com/delfianto/plex-rs) | Rust, Cargo | No | Yes | Plex API bindings in Rust, very much WIP |
+| [`podling`](https://github.com/delfianto/podling) | Python | No | Yes | WebUI and captioning engine for Fizgig |
 | [`stash-tools`](https://github.com/delfianto/stash-tools) | TypeScript, Bun, Vue, Hono | No | Yes | Local web application for various silly StashApp batch operations |
