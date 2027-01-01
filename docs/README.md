@@ -71,6 +71,7 @@ _Last generated: 2027-01-01_
 | [`media-agents`](https://github.com/delfianto/media-agents) | Agent skills, Python/uv, media CLI tools | No | No | Use LLMs for media file operations like remuxing or encoding |
 | [`opnsense-clanker`](https://github.com/delfianto/opnsense-clanker) | Agent skills, shell diagnostics, OPNsense | No | No | Use your LLMs to configure and debug OPNSense config and firewall rules |
 | [`pi-creative-writing`](https://github.com/delfianto/pi-creative-writing) | TypeScript, Bun, Pi extensions | No | No | Use Pi coding harness for LLM assisted creative writing |
+| [`podling`](https://github.com/delfianto/podling) | Python | No | Yes | WebUI and captioning engine for Fizgig |
 | [`slidebox`](https://github.com/delfianto/slidebox) | TypeScript, Bun, Vue, Vite, ONNX Runtime | No | Yes | Browse and manage your local ComfyUI generated images |
 | [`spicy-agents`](https://github.com/delfianto/spicy-agents) | Agent skills, Python helpers | No | No | What the hell is even this thing? |
 | [`stash-mcp`](https://github.com/delfianto/stash-mcp) | Rust, Cargo, MCP | Yes | Yes | MCP server for StashApp and StashDB |
@@ -87,5 +88,4 @@ _Last generated: 2027-01-01_
 | [`didgeridoo`](https://github.com/delfianto/didgeridoo) | Python | No | Yes | I'm just a dreamer. I dream my life away. I'm just a dreamer. Who dreams of better days |
 | [`nlcrawl`](https://github.com/delfianto/nlcrawl) | Python, uv | No | Yes | Auto crawler and downloader for a very peculiar material (⌐□_□) |
 | [`plex-rs`](https://github.com/delfianto/plex-rs) | Rust, Cargo | No | Yes | Plex API bindings in Rust, very much WIP |
-| [`podling`](https://github.com/delfianto/podling) | Python | No | Yes | WebUI and captioning engine for Fizgig |
 | [`stash-tools`](https://github.com/delfianto/stash-tools) | TypeScript, Bun, Vue, Hono | No | Yes | Local web application for various silly StashApp batch operations |
